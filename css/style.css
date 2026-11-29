@@ -913,3 +913,13 @@ a.service-media { display: block; }
 /* Teljes, vágatlan kép (pl. Rólunk – üzletfotó): a kép a saját arányában jelenik meg. */
 .split-media.media-natural { aspect-ratio: auto; }
 .split-media.media-natural img { height: auto; object-fit: contain; display: block; }
+/* Dress Club */
+.dc-quote { border-left: 2px solid rgba(255,255,255,.25); padding-left: clamp(20px, 3vw, 40px); }
+.dc-slogan { font-family: var(--font-script); font-weight: 600; font-size: clamp(26px, 3.2vw, 38px); line-height: 1.25; margin-bottom: 16px; color: #fff; }
+@media (max-width: 860px) { .dc-quote { border-left: 0; padding-left: 0; } }
+.dc-dark .lead, .dc-dark p { color: rgba(255,255,255,.85); }
+.dc-dark .h2 { color: #fff; }
+.dc-form { max-width: 820px; margin: 0 auto; }
+.header-quick a { white-space: nowrap; }
+@media (max-width: 1240px) { .header-quick a { padding: 8px 9px; font-size: 14px; } }
+@media (max-width: 1360px) { .header-quick a[href="/dress-club/"] { display: none; } }
