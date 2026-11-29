@@ -347,7 +347,7 @@ function header(active = "") {
   <div class="container header-inner">
     <div class="header-left">
       <button class="menu-btn" type="button" data-drawer-open aria-controls="drawer" aria-expanded="false"><span class="burger" aria-hidden="true"><span></span></span><span class="label">Menü</span></button>
-      <nav class="header-quick" aria-label="Gyorslinkek"><a href="/kollekcio/"${cur("kollekcio")}>Kollekció</a><a href="/tervezd-meg/"${cur("tervezd")}>Tervezd meg</a><a href="/lookbook/"${cur("lookbook")}>Lookbook</a></nav>
+      <nav class="header-quick" aria-label="Gyorslinkek"><a href="/kollekcio/"${cur("kollekcio")}>Kollekció</a><a href="/tervezd-meg/"${cur("tervezd")}>Tervezd meg</a><a href="/lookbook/"${cur("lookbook")}>Lookbook</a><a href="/dress-club/"${cur("dressclub")}>Dress Club</a></nav>
     </div>
     <a class="logo" href="/" aria-label="In My Style – főoldal"><img src="/assets/logo/in-my-style-logo.png" alt="In My Style" width="190" height="40"></a>
     <div class="header-right">
@@ -373,6 +373,7 @@ function header(active = "") {
     <a href="/lookbook/">Lookbook</a>
     <a href="/kedvencek/">Kedvenceim</a>
     <a href="/szolgaltatasok/">Szolgáltatások</a>
+    <a href="/dress-club/">Dress Club</a>
     <a href="/akcio/">Akció</a>
     <a href="/#rolunk">Rólunk</a>
     <a href="/#velemenyek">Vélemények</a>
@@ -433,6 +434,7 @@ function footer() {
         <h3>Szalon</h3>
         <ul class="footer-links">
           <li><a href="/szolgaltatasok/">Szolgáltatások</a></li>
+          <li><a href="/dress-club/">Dress Club</a></li>
           <li><a href="/#folyamat">Így készül a ruhád</a></li>
           <li><a href="/akcio/">Akció</a></li>
           <li><a href="/#ajandekutalvany">Ajándékutalvány</a></li>
@@ -870,6 +872,7 @@ const CAT_SYN = {
   "sajat-markas-taskak": ["vászontáska", "vászontáskák"], "taskak": ["táska", "táskák", "táskát", "kézitáska", "retikül"],
 };
 const HELP_PAGES = [
+  ["In My Style Dress Club", "/dress-club/", ["dress", "club", "dressclub", "klub", "klubtag", "kolcsonzes", "kolcsonoz", "berles", "berelheto", "alkalmi ruha kolcsonzes", "gardrob kozosseg"]],
   ["Szolgáltatások", "/szolgaltatasok/", ["szolgaltatas", "szolgaltatasok", "szolgaltatasaink"]],
   ...SERVICES.map((sv) => [sv.name, serviceUrl(sv), sv.keys]),
   ["Kollekció", "/kollekcio/", ["kollekcio", "termekek", "kinalat", "katalogus", "vasarol", "vasarlas", "shop", "webshop", "osszes"]],
@@ -1480,6 +1483,82 @@ ${contactSection()}`;
   });
 }
 
+/* ================= In My Style Dress Club (alkalmi ruhák közösségi gardróbja) ================= */
+function dressClubPage() {
+  const crumbs = [["Főoldal", "/"], ["Dress Club", "/dress-club/"]];
+  const photo = slot("dress-club-kampany", "dress-club-kampany.jpg", "Dress Club – kampánykép (a Dress Club oldalon)");
+  const body = `
+<section class="page-hero page-hero-plain" aria-labelledby="dc-cim">
+  <div class="container">
+    ${breadcrumbHtml(crumbs)}
+    <div class="eyebrow">Az exkluzív gardróbközösség</div>
+    <h1 id="dc-cim">In My Style Dress Club</h1>
+    <p class="lead">A ruhád megérdemel még egy estét.</p>
+  </div>
+</section>
+<section class="section" aria-labelledby="dc-uj-cim">
+  <div class="container split">
+    <div class="split-media media-natural reveal">${pic(photo, "In My Style Dress Club – különleges ruhák bérelhetően", { eager: true })}</div>
+    <div class="split-body">
+      <div class="eyebrow">Új fejezet</div>
+      <h2 class="h2" id="dc-uj-cim">Különleges ruhák, új élettel</h2>
+      <p class="lead">Egy új fejezet kezdődik az In My Style világában… Egy közösség, ahol a különleges ruhák új életre kelnek, az elegancia pedig közös élménnyé válik.</p>
+      <p>Elindítjuk alkalmi és különleges ruhák kölcsönzési lehetőségét, egy egészen új szemlélettel.</p>
+      <p>Van a gardróbodban olyan gyönyörű alkalmi ruha, amelyet imádsz, de már ritkán viselsz? Túlságosan különleges ahhoz, hogy a szekrényben várakozzon, de megválni sem szeretnél tőle?</p>
+      <p><strong>Hozd el az In My Style Dress Club exkluzív közösségi gardróbjába!</strong></p>
+      <p>Mi gondoskodunk róla, hogy ruhád újra és újra különleges pillanatok részese lehessen, Te pedig minden kölcsönzés után pénzbeli juttatásban vagy vásárlási jóváírásban részesülhetsz.</p>
+      <a class="btn btn-dark" href="#dc-jelentkezes">Alapító klubtag szeretnék lenni</a>
+    </div>
+  </div>
+</section>
+<section class="section bg-ink dc-dark" aria-labelledby="dc-alapito-cim">
+  <div class="container split">
+    <div class="split-body">
+      <div class="eyebrow">Most indul</div>
+      <h2 class="h2" id="dc-alapito-cim">Most keressük az első 10 alapító klubtagunkat!</h2>
+      <p class="lead">Legyél azok között, akik exkluzív alapítói előnyökkel, az elsők között csatlakozhatnak ehhez az új kezdeményezéshez.</p>
+      <ul class="checklist checklist-light">
+        <li>A ruhád a Tiéd marad. Az élmény tovább él.</li>
+        <li>Kevesebb kihasználatlan ruha.</li>
+        <li>Több különleges pillanat.</li>
+        <li>Végtelen stílus.</li>
+      </ul>
+    </div>
+    <div class="split-body dc-quote">
+      <p class="dc-slogan">Egy ruha. Több történet. Végtelen stílus.</p>
+      <p>Légy részese valami újnak! Csatlakozz az In My Style Dress Club alapító közösségéhez!</p>
+    </div>
+  </div>
+</section>
+<section class="section bg-soft" id="dc-jelentkezes" aria-labelledby="dc-jel-cim">
+  <div class="container">
+    <div class="section-head center">
+      <div class="eyebrow">Jelentkezés</div>
+      <h2 class="h2" id="dc-jel-cim">Csatlakozz az alapító klubtagok közé</h2>
+      <p class="lead">Add meg az elérhetőségedet, és mesélj röviden a ruháról vagy ruhákról, amelyeket a klubba hoznál. Hamarosan jelentkezünk a részletekkel.</p>
+    </div>
+    <div class="quote-wrap dc-form"><div class="tab-panel">
+      <form name="dressclub" method="POST" action="/koszonjuk/" data-netlify="true" netlify-honeypot="bot-field" data-ajax-form>
+        ${hidden("dressclub")}
+        <div class="form-grid">
+          <div class="field"><label for="dc-nev">Neved</label><input id="dc-nev" type="text" name="nev" autocomplete="name" required></div>
+          <div class="field"><label for="dc-tel">Telefonszámod</label><input id="dc-tel" type="tel" name="telefon" autocomplete="tel" inputmode="tel" required></div>
+          <div class="field full"><label for="dc-email">E-mail-címed</label><input id="dc-email" type="email" name="email" autocomplete="email" required></div>
+          <div class="field full"><label for="dc-ruha">Milyen ruhát hoznál a klubba? <span class="muted">(nem kötelező)</span></label><textarea id="dc-ruha" name="ruha" rows="3" placeholder="Pl. hosszú, flitteres estélyi ruha, 38-as méret"></textarea></div>
+          <div class="form-actions full">${privacyNote}<button class="btn btn-dark btn-block" type="submit">Alapító klubtag szeretnék lenni</button>${formStatus}</div>
+        </div>
+      </form>
+    </div></div>
+  </div>
+</section>
+${contactSection()}`;
+  return page({
+    title: "In My Style Dress Club – alkalmi ruhák közösségi gardróbja, Budapest",
+    description: "Az In My Style Dress Club exkluzív gardróbközösség: hozd el ritkán viselt alkalmi ruhádat, és minden kölcsönzés után pénzbeli juttatásban vagy vásárlási jóváírásban részesülhetsz.",
+    url: "/dress-club/", image: `/assets/photos/${photo}`, active: "dressclub", jsonld: [breadcrumbLd(crumbs)], body,
+  });
+}
+
 /* ================= Új oldalak: kollekció (szűrés, keresés), kedvencek, ruhatervező, lookbook ================= */
 const COLOR_RULES = [
   ["Fehér", /feh[eé]r|ekr[uü]/], ["Sötétkék", /s[oö]t[eé]tk[eé]k|navy/], ["Kék", /(^|[^t])k[eé]k|vil[aá]gosk[eé]k|[eé]gsz[ií]nk[eé]k/],
@@ -1592,7 +1671,7 @@ function designerPage() {
   const crumbs = [["Főoldal", "/"], ["Tervezd meg a ruhád", "/tervezd-meg/"]];
   const catPhoto = (slug) => (catBySlug[slug] ? catHero(catBySlug[slug]) : "");
   /* A Nadrág és a Mellény csempe saját, viselt ruhát mutató fotót kap (az Oldalképek között külön cserélhető). */
-  const WORN = { nadrag: ["jahxr9wPPHcxK0AWCJ8AZaeHQnY.jpeg", "Nadrág"], melleny: ["ZHXenMDNxDUohhIi2cLGZ0mYT4.jpg", "Mellény"] };
+  const WORN = { nadrag: ["jahxr9wPPHcxK0AWCJ8AZaeHQnY.jpeg", "Nadrág"], melleny: ["melleny-viselt-sotetkek.jpg", "Mellény"] };
   const piecePhoto = (v, cat) => (WORN[v] ? slot(`tervezo-${v}`, WORN[v][0], `Tervezd meg a ruhád – „${WORN[v][1]}” csempe (viselt ruhát mutató fotó)`) : catPhoto(cat));
   const radio = (name, val, inner, cls = "dopt") => `<label class="${cls}"><input type="radio" name="${name}" value="${esc(val)}" required>${inner}</label>`;
   const drange = (key, label, min, max, val) => `<div class="range-row"><label for="r-${key}">${label}</label><output data-size-output="${key}" for="r-${key}">${val} cm</output><input id="r-${key}" type="range" name="${key}" min="${min}" max="${max}" value="${val}" data-size-input="${key}"></div>`;
@@ -1781,6 +1860,7 @@ write("index.html", homePage());
 CATEGORIES.forEach((c) => write(`kategoria/${c.slug}/index.html`, categoryPage(c)));
 PRODUCTS.forEach((p) => write(`termek/${p.slug}/index.html`, productPage(p)));
 write("akcio/index.html", salePage());
+write("dress-club/index.html", dressClubPage());
 write("szolgaltatasok/index.html", servicesHubPage());
 for (const sv of SERVICES) write(`szolgaltatasok/${sv.slug}/index.html`, servicePage(sv));
 write("kollekcio/index.html", collectionPage());
@@ -1793,7 +1873,7 @@ write("404.html", noticePage({ url: "/404.html", title: "Az oldal nem találhat�
 
 // sitemap + robots + átirányítások
 const today = new Date().toISOString().slice(0, 10);
-const urls = ["/", "/kollekcio/", "/tervezd-meg/", "/lookbook/", "/akcio/", "/szolgaltatasok/", ...SERVICES.map(serviceUrl), "/adatkezelesi-tajekoztato/", ...CATEGORIES.map(catUrl), ...PRODUCTS.map(prodUrl)];
+const urls = ["/", "/kollekcio/", "/tervezd-meg/", "/lookbook/", "/akcio/", "/dress-club/", "/szolgaltatasok/", ...SERVICES.map(serviceUrl), "/adatkezelesi-tajekoztato/", ...CATEGORIES.map(catUrl), ...PRODUCTS.map(prodUrl)];
 write("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>${SITE.url}${u}</loc><lastmod>${today}</lastmod></url>`).join("\n")}\n</urlset>\n`);
 write("robots.txt", `User-agent: *\nAllow: /\nDisallow: /koszonjuk/\n\nSitemap: ${SITE.url}/sitemap.xml\n`);
 const redirects = [
