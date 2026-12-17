@@ -3,6 +3,10 @@
   "use strict";
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+  /* Nyelv: az angol és francia oldalakon a build beírja a feliratok szótárát (window.IMS_T) */
+  const LANG = window.IMS_LANG || "hu", TD = window.IMS_T || {};
+  const T = (s, v) => { let r = TD[s] || s; if (v) for (const k in v) r = r.split("{" + k + "}").join(v[k]); return r; };
+  const P = (u) => (LANG === "hu" || !/^\/(?!\/)/.test(u) || /^\/(en|fr)(\/|$)/.test(u) ? u : "/" + LANG + u);
 
   /* Fejléc árnyék görgetéskor */
   const header = $("[data-header]");
@@ -125,7 +129,7 @@
       const status = $(".form-status", form);
       const btn = $('button[type="submit"]', form);
       const label = btn ? btn.textContent : "";
-      if (btn) { btn.disabled = true; btn.textContent = "Küldés…"; }
+      if (btn) { btn.disabled = true; btn.textContent = T("Küldés…"); }
       if (status) { status.className = "form-status"; status.textContent = ""; }
       try {
         const data = new URLSearchParams(new FormData(form)).toString();
@@ -309,7 +313,7 @@
       return best;
     };
     const scoreItem = (keys, toks, raw) => keys.reduce((sum, k) => sum + hit(k, toks, raw), 0);
-    const NAV = /(mutas|nyis|vigy|vinn|menj|ugor|hol talal|hol lat|lapoz|oldalra)/;
+    const NAV = /(mutas|nyis|vigy|vinn|menj|ugor|hol talal|hol lat|lapoz|oldalra|show|open|take me|go to|where can i (find|see)|montre|ouvr|emmene|amene|aller a|ou trouver|ou voir)/;
 
     const render = (m) => {
       const d = document.createElement("div"); d.className = "help-msg " + m.who; d.innerHTML = m.html; log.appendChild(d); log.scrollTop = log.scrollHeight;
@@ -317,9 +321,9 @@
     const push = (html, who) => { const m = { html, who }; state.msgs.push(m); state.msgs = state.msgs.slice(-30); ss.set(state); render(m); };
     const bot = (html, delay) => setTimeout(() => push(html, "bot"), delay == null ? 280 : delay);
     const link = (n, u) => `<a class="help-cta" href="${escH(u)}"${/^https?:/.test(u) ? ' target="_blank" rel="noopener"' : ""}>${escH(n)} →</a>`;
-    const cards = (list) => `<div class="help-cards">${list.map((p) => `<a class="help-card" href="${escH(p.u)}"><img src="${escH(p.img)}" alt="" loading="lazy" width="48" height="60"><span><b>${escH(p.n)}</b><small>${escH(p.cn)} · ${escH(p.p || "Ár egyeztetés alapján")}</small></span></a>`).join("")}</div>`;
+    const cards = (list) => `<div class="help-cards">${list.map((p) => `<a class="help-card" href="${escH(p.u)}"><img src="${escH(p.img)}" alt="" loading="lazy" width="48" height="60"><span><b>${escH(p.n)}</b><small>${escH(p.cn)} · ${escH(p.p || T("Ár egyeztetés alapján"))}</small></span></a>`).join("")}</div>`;
     const suggest = (list) => `<div class="help-suggest">${list.map((f) => `<button type="button" class="chip" data-help-q="${escH(f.id)}">${escH(f.q)}</button>`).join("")}</div>`;
-    const go = (u, n) => { bot(`Megnyitom: <b>${escH(n)}</b>…`, 200); track("help_navigate", { target: u }); state.open = true; ss.set(state); setTimeout(() => { location.href = u; if (u.startsWith("/#") && location.pathname === "/") setOpen(true); }, 1100); };
+    const go = (u, n) => { bot(T("Megnyitom: <b>{n}</b>…", { n: escH(n) }), 200); track("help_navigate", { target: u }); state.open = true; ss.set(state); setTimeout(() => { location.href = u; if (u.includes("#") && location.pathname === u.split("#")[0]) setOpen(true); }, 1100); };
 
     function respond(q) {
       const raw = " " + norm(q) + " ", toks = tokenize(q);
@@ -343,12 +347,12 @@
         const list = prods.slice(0, 3).map((x) => x.p);
         state.last = { cat: list[0].c };
         if (wantsNav && prods.length === 1) { go(list[0].u, list[0].n); return "termek"; }
-        let html = list.length === 1 ? `Ezt a darabot találtam:` : `Ezeket a darabokat találtam:`;
+        let html = list.length === 1 ? T("Ezt a darabot találtam:") : T("Ezeket a darabokat találtam:");
         if (priceQ) {
           list.sort((x, y) => (y.p ? 1 : 0) - (x.p ? 1 : 0));
           const priced = list.filter((p) => p.p);
-          html = priced.length ? priced.map((p) => `A(z) <b>${escH(p.n)}</b> ára ${escH(p.p)}.`).join(" ") + (priced.length < list.length ? " A többi darab egyedi méretre készül, ezek árát a díjmentes konzultáción adjuk meg." : "") + " " + html
-            : "Ez a darab egyedi méretre készül, ezért az ára a modelltől és az anyagtól függ. A pontos árat a díjmentes konzultáción adjuk meg. " + html;
+          html = priced.length ? priced.map((p) => T("A(z) <b>{n}</b> ára {p}.", { n: escH(p.n), p: escH(p.p) })).join(" ") + (priced.length < list.length ? " " + T("A többi darab egyedi méretre készül, ezek árát a díjmentes konzultáción adjuk meg.") : "") + " " + html
+            : T("Ez a darab egyedi méretre készül, ezért az ára a modelltől és az anyagtól függ. A pontos árat a díjmentes konzultáción adjuk meg.") + " " + html;
         }
         bot(html + cards(list)); return "termek";
       }
@@ -360,11 +364,11 @@
         let html;
         if (priceQ) {
           const priced = inCat.filter((p) => p.p);
-          html = priced.length ? `A(z) <b>${escH(topCat.n)}</b> kategóriában például: ${priced.slice(0, 3).map((p) => `${escH(p.n)} – ${escH(p.p)}`).join("; ")}. Egyedi méretre készülő darabnál a pontos árat a díjmentes konzultáción adjuk meg.`
-            : `A(z) <b>${escH(topCat.n)}</b> kategória darabjai egyedi méretre készülnek, ezért az áruk a modelltől és az anyagtól függ. A pontos árat a díjmentes konzultáción adjuk meg.`;
-          html += link("Ajánlatot kérek", "/#ajanlatkeres");
-        } else html = `A(z) <b>${escH(topCat.n)}</b> kategóriában ${inCat.length ? `${inCat.length} darabot találsz` : "egyedi méretre is készítünk darabokat"}:`;
-        bot(html + (inCat.length ? cards(inCat.slice(0, 3)) : "") + link(`Összes: ${topCat.n}`, topCat.u)); return "kategoria";
+          html = priced.length ? T("A(z) <b>{c}</b> kategóriában például: {list}.", { c: escH(topCat.n), list: priced.slice(0, 3).map((p) => `${escH(p.n)} – ${escH(p.p)}`).join("; ") }) + " " + T("Egyedi méretre készülő darabnál a pontos árat a díjmentes konzultáción adjuk meg.")
+            : T("A(z) <b>{c}</b> kategória darabjai egyedi méretre készülnek, ezért az áruk a modelltől és az anyagtól függ.", { c: escH(topCat.n) }) + " " + T("A pontos árat a díjmentes konzultáción adjuk meg.");
+          html += link(T("Ajánlatot kérek"), P("/#ajanlatkeres"));
+        } else html = inCat.length ? T("A(z) <b>{c}</b> kategóriában {n} darabot találsz:", { c: escH(topCat.n), n: inCat.length }) : T("A(z) <b>{c}</b> kategóriában egyedi méretre is készítünk darabokat:", { c: escH(topCat.n) });
+        bot(html + (inCat.length ? cards(inCat.slice(0, 3)) : "") + link(T("Összes: {c}", { c: topCat.n }), topCat.u)); return "kategoria";
       }
       /* 3) kifejezett oldalkérés („vigyél az időpontfoglaláshoz”) */
       if (wantsNav && pages.length && (!faq.length || pages[0].s >= faq[0].s * 0.8)) { const g = pages[0].g; go(g.u, g.n); return "oldal"; }
@@ -372,16 +376,16 @@
       if (faq.length) {
         const f = faq[0].f;
         /* követő kérdés: „és mennyibe kerül?” az előző kategóriára */
-        if (f.id === "arak" && state.last && state.last.cat) { const c = DATA.cats.find((x) => x.id === state.last.cat); if (c) return respond(c.n + " ár"); }
+        if (f.id === "arak" && state.last && state.last.cat) { const c = DATA.cats.find((x) => x.id === state.last.cat); if (c) return respond(c.n + " " + T("ár")); }
         let html = escH(f.a) + (f.cta ? link(f.cta[0], f.cta[1]) : "");
         const others = faq.slice(1, 3).filter((x) => x.s >= faq[0].s * 0.7 && !x.f.small).map((x) => x.f);
-        if (others.length) html += `<span class="help-more">Ez is érdekelhet:</span>` + suggest(others);
+        if (others.length) html += `<span class="help-more">${T("Ez is érdekelhet:")}</span>` + suggest(others);
         if (wantsNav && f.cta && !/^https?:/.test(f.cta[1])) { bot(escH(f.a)); go(f.cta[1], f.cta[0]); return f.id; }
         if (wantsNav && pages.length) { bot(escH(f.a)); go(pages[0].g.u, pages[0].g.n); return f.id; }
         bot(html); return f.id;
       }
       /* 4) oldal */
-      if (pages.length) { const g = pages[0].g; if (wantsNav) go(g.u, g.n); else bot(`Ezt itt találod: ${link(g.n, g.u)}`); return "oldal"; }
+      if (pages.length) { const g = pages[0].g; if (wantsNav) go(g.u, g.n); else bot(T("Ezt itt találod: {l}", { l: link(g.n, g.u) })); return "oldal"; }
       return null;
     }
 
@@ -411,7 +415,7 @@
       loadData().then(() => {
         const r = respond(q);
         if (r) track("help_topic", { topic: r, source: "szabad_szoveg" });
-        else { bot("Erre most nem tudok pontos választ adni, de Szilvia szívesen segít személyesen: írj neki Messengeren vagy WhatsAppon, vagy hívd a lenti gombokkal." + suggest(DATA.faq.filter((f) => ["arak", "idopont", "nyitvatartas"].includes(f.id)))); track("help_unanswered", {}); }
+        else { bot(T("Erre most nem tudok pontos választ adni, de Szilvia szívesen segít személyesen: írj neki Messengeren vagy WhatsAppon, vagy hívd a lenti gombokkal.") + suggest(DATA.faq.filter((f) => ["arak", "idopont", "nyitvatartas"].includes(f.id)))); track("help_unanswered", {}); }
       });
     });
   }
@@ -432,7 +436,7 @@
     const list = favGet();
     $$("[data-fav]").forEach((b) => {
       const on = list.includes(b.dataset.fav); b.setAttribute("aria-pressed", String(on)); b.classList.toggle("is-on", on);
-      const l = $("[data-fav-label]", b); if (l) l.textContent = on ? "Kedvencek között" : "Kedvencekhez";
+      const l = $("[data-fav-label]", b); if (l) l.textContent = on ? T("Kedvencek között") : T("Kedvencekhez");
     });
     $$("[data-fav-count]").forEach((c) => { c.textContent = list.length; c.hidden = !list.length; });
   }
@@ -451,11 +455,11 @@
     const go = (data) => {
       const list = favGet(), items = list.map((s) => data.prods.find((p) => p.s === s)).filter(Boolean);
       const esc2 = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-      $("[data-fav-grid]").innerHTML = items.map((p) => `<article class="product-card is-visible"><div class="product-card-media"><img src="${esc2(p.img)}" alt="${esc2(p.n)}" loading="lazy"><button type="button" class="fav-btn is-on" data-fav="${esc2(p.s)}" aria-pressed="true" aria-label="${esc2(p.n)} eltávolítása a kedvencek közül"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-9.2-8.6C1.2 8.3 3 5 6.3 5c2 0 3.2 1.1 3.7 2 .5-.9 1.7-2 3.7-2C17 5 18.8 8.3 17.2 11.4 15 15.6 12 20 12 20z" fill="currentColor"/></svg></button></div><div class="product-card-body"><span class="product-card-cat">${esc2(p.cn)}</span><h3><a href="${esc2(p.u)}">${esc2(p.n)}</a></h3><span class="product-card-price${p.p ? "" : " is-quote"}">${esc2(p.p || "Ár egyeztetés alapján")}</span></div></article>`).join("");
+      $("[data-fav-grid]").innerHTML = items.map((p) => `<article class="product-card is-visible"><div class="product-card-media"><img src="${esc2(p.img)}" alt="${esc2(p.n)}" loading="lazy"><button type="button" class="fav-btn is-on" data-fav="${esc2(p.s)}" aria-pressed="true" aria-label="${esc2(T("{n} eltávolítása a kedvencek közül", { n: p.n }))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-9.2-8.6C1.2 8.3 3 5 6.3 5c2 0 3.2 1.1 3.7 2 .5-.9 1.7-2 3.7-2C17 5 18.8 8.3 17.2 11.4 15 15.6 12 20 12 20z" fill="currentColor"/></svg></button></div><div class="product-card-body"><span class="product-card-cat">${esc2(p.cn)}</span><h3><a href="${esc2(p.u)}">${esc2(p.n)}</a></h3><span class="product-card-price${p.p ? "" : " is-quote"}">${esc2(p.p || T("Ár egyeztetés alapján"))}</span></div></article>`).join("");
       $("[data-fav-empty]").hidden = !!items.length; $("[data-fav-quote]").hidden = !items.length;
       const f = $("[data-fav-field]"); if (f) f.value = items.map((p) => `${p.n} (${location.origin}${p.u})`).join("; ");
     };
-    if (ALL) go(ALL); else { const h = $("[data-help]"); fetch(h ? h.dataset.src : "/js/help-data.json").then((r) => r.json()).then((d) => { ALL = d; go(d); }); }
+    if (ALL) go(ALL); else { const h = $("[data-help]"); fetch(h ? h.dataset.src : "/js/help-data" + (LANG === "hu" ? "" : "." + LANG) + ".json").then((r) => r.json()).then((d) => { ALL = d; go(d); }); }
   }
   if (favPage) renderFavPage();
 
@@ -506,14 +510,16 @@
     let cur = 0;
     dz.classList.add("is-js");
     const val = (n) => { const i = $(`input[name="${n}"]:checked`, form); return i ? i.value : ""; };
+    /* az összefoglalóban a látható felirat (idegen nyelvű oldalon lefordítva), a beküldött érték magyar marad */
+    const shown = (n) => { const i = $(`input[name="${n}"]:checked`, form); if (!i) return ""; if (LANG === "hu") return i.value; const l = i.closest("label"), e = l && (l.querySelector("span b, span strong") || l.querySelector("span")); return e ? e.textContent.trim() : i.value; };
     function show(i) {
       cur = i; steps.forEach((s, k) => { s.hidden = k !== i; });
       prev.hidden = i === 0; next.hidden = i === steps.length - 1;
       bar.style.width = ((i + 1) / steps.length * 100) + "%";
       if (i === 1) { const k = PIECE_KEYS[val("darab")]; $$("[data-cuts]", form).forEach((g) => { const on = g.dataset.cuts === k; g.hidden = !on; $$("input", g).forEach((r) => { r.disabled = !on; if (!on) r.checked = false; }); }); }
       if (i === steps.length - 1) {
-        const rows = [["Ruhadarab", val("darab")], ["Fazon", val("fazon")], ["Anyag", val("anyag")], ["Szín", val("szin")], ["Alkalom", val("alkalom")]];
-        [["Magasság", "magassag"], ["Mellbőség", "mellboseg"], ["Derékbőség", "derekboseg"], ["Csípőbőség", "csipoboseg"]].forEach(([k, n]) => { const el = form.elements[n]; if (el && el.value) rows.push([k, el.value + " cm"]); });
+        const rows = [[T("Ruhadarab"), shown("darab")], [T("Fazon"), shown("fazon")], [T("Anyag"), shown("anyag")], [T("Szín"), shown("szin")], [T("Alkalom"), shown("alkalom")]];
+        [["Magasság", "magassag"], ["Mellbőség", "mellboseg"], ["Derékbőség", "derekboseg"], ["Csípőbőség", "csipoboseg"]].forEach(([k, n]) => { const el = form.elements[n]; if (el && el.value) rows.push([T(k), el.value + " cm"]); });
         $("[data-summary]", form).innerHTML = rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v ? v.replace(/</g, "&lt;") : "–"}</dd></div>`).join("");
       }
       const top = dz.getBoundingClientRect().top + scrollY - 90; if (scrollY > top) scrollTo({ top, behavior: "smooth" });
