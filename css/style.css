@@ -923,3 +923,21 @@ a.service-media { display: block; }
 .header-quick a { white-space: nowrap; }
 @media (max-width: 1240px) { .header-quick a { padding: 8px 9px; font-size: 14px; } }
 @media (max-width: 1360px) { .header-quick a[href="/dress-club/"] { display: none; } }
+
+/* Nyelvváltó (HU · EN · FR): kerek zászló + kétbetűs kód */
+.lang-switch { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; letter-spacing: .05em; }
+.lang-switch a { display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px 3px 3px; border-radius: 999px; border: 1px solid var(--line, #dde3e3); color: var(--ink-soft, #5b6166); text-decoration: none; line-height: 1; transition: background .2s, color .2s, border-color .2s; }
+.lang-switch a:hover { color: var(--ink, #1b1d1f); border-color: var(--ink-soft, #5b6166); text-decoration: none; }
+.lang-switch a[aria-current] { color: #fff; background: var(--ink, #1b1d1f); border-color: var(--ink, #1b1d1f); }
+.lang-switch .flag { width: 20px; height: 20px; border-radius: 50%; overflow: hidden; flex: none; display: block; box-shadow: 0 0 0 1px rgba(0,0,0,.12); }
+.topbar .lang-switch-top { gap: 5px; }
+.topbar .lang-switch-top a { color: #e6ecee; border-color: rgba(255,255,255,.28); padding: 2px 8px 2px 2px; }
+.topbar .lang-switch-top a:hover { color: #fff; border-color: rgba(255,255,255,.7); }
+.topbar .lang-switch-top a[aria-current] { color: #111; background: #fff; border-color: #fff; }
+.topbar .lang-switch-top .flag { width: 18px; height: 18px; box-shadow: 0 0 0 1px rgba(255,255,255,.35); }
+.lang-switch-drawer { justify-content: flex-start; gap: 8px; font-size: 14px; }
+.lang-switch-drawer a { padding: 4px 12px 4px 4px; }
+.lang-switch-drawer .flag { width: 24px; height: 24px; }
+@media (max-width: 760px) { .topbar .container { gap: 10px; } .topbar .lang-switch-top { gap: 4px; } .topbar .lang-switch-top a { padding: 2px 6px 2px 2px; gap: 4px; } }
+.topbar a.topbar-gift { white-space: nowrap; }
+@media (max-width: 420px) { .topbar a.topbar-gift { font-size: 12px; padding: 3px 10px; } }
