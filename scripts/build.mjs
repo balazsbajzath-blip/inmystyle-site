@@ -1909,4 +1909,8 @@ for (const f of used) {
   if (fs.existsSync(src)) fs.copyFileSync(src, path.join(DIST, "assets/photos", f));
 }
 
+/* Angol és francia változat (/en/, /fr/) – lásd scripts/i18n.mjs */
+const { translateSite } = await import("./i18n.mjs");
+translateSite({ DIST, ROOT, PRODUCTS, SITE_URL: SITE.url });
+
 console.log(`Kész: ${CATEGORIES.length} kategória, ${PRODUCTS.length} termék, ${urls.length} URL a sitemapben → dist/`);

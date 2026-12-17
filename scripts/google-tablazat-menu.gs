@@ -18,6 +18,7 @@ function onOpen() {
     .addSeparator()
     .addItem("📷 Fotó feltöltése a kijelölt sorhoz", "openUploader")
     .addItem("✔️ Ellenőrzés", "checkOnly")
+    .addItem("🌐 Angol és francia fordítás kitöltése", "fillTranslationsUi")
     .addSeparator()
     .addItem("🚀 Weboldal frissítése", "publish")
     .addSeparator()
@@ -94,7 +95,7 @@ function json(o) { return ContentService.createTextOutput(JSON.stringify(o)).set
 /* ---------- webalkalmazás: termékek és fotók a weboldal építéséhez ---------- */
 function doGet(e) {
   var mode = (e && e.parameter && e.parameter.mode) || "products";
-  if (mode === "products") { var r = readProducts(); return json({ ok: true, products: r.products, errors: r.errors, at: new Date().toISOString() }); }
+  if (mode === "products") { try { fillTranslations(); } catch (err) {} var r = readProducts(); return json({ ok: true, products: r.products, errors: r.errors, at: new Date().toISOString() }); }
   if (mode === "guests") return json({ ok: true, guests: readGuests() });
   if (mode === "siteimages") return json({ ok: true, images: readSiteImages() });
   if (mode === "photo") {
@@ -194,7 +195,7 @@ function readProducts() {
   var ss = book(), sh = productSheet(), cats = {};
   ss.getSheetByName("Kategóriák").getDataRange().getValues().slice(1).forEach(function (r) { if (r[0]) cats[String(r[0]).trim()] = String(r[1]).trim(); });
   var last = sh.getLastRow();
-  var vals = last > 1 ? sh.getRange(2, 1, last - 1, 16).getValues() : [];
+  var vals = last > 1 ? sh.getRange(2, 1, last - 1, 20).getValues() : [];
   var out = [], errors = [], warnings = [], slugs = {}, featured = 0, fixes = [];
   vals.forEach(function (v, i) {
     var row = i + 2, name = String(v[COL.name - 1]).trim();
@@ -225,6 +226,7 @@ function readProducts() {
     if (String(v[COL.badge - 1]).trim()) p.badge = String(v[COL.badge - 1]).trim();
     if (v[COL.featured - 1] === true) { p.featured = true; featured++; }
     if (v[COL.sale - 1] === true) p.sale = true;
+    p.i18n = productI18n(v, p);
     out.push(p);
   });
   if (!out.length) errors.push("Egyetlen megjeleníthető termék sincs – így nem frissítem az oldalt.");
